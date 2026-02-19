@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Package, ChevronRight, ChevronLeft, Building2, Phone, Utensils } from "lucide-react";
+import { Loader2, Package, ChevronRight, ChevronLeft, Building2, Phone, Utensils, LogOut } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 
 const onboardingSchema = z.object({
     name: z.string().min(2, "Nama usaha minimal 2 karakter").max(150),
@@ -36,8 +37,20 @@ export default function OnboardingPage() {
     const router = useRouter();
     const [step, setStep] = useState(1);
     const [isLoading, setIsLoading] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
     const supabase = createClient();
     const createTenant = trpc.tenants.create.useMutation();
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data: { user } }) => {
+            setUser(user);
+        });
+    }, []);
+
+    async function handleLogout() {
+        await supabase.auth.signOut();
+        router.push("/login");
+    }
 
     const {
         register,
@@ -86,6 +99,35 @@ export default function OnboardingPage() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-teal-100 dark:from-gray-950 dark:to-gray-900 p-4">
             <div className="w-full max-w-xl space-y-6">
+                {/* User Info Bar */}
+                {user && (
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white/70 dark:bg-gray-800/70 backdrop-blur-md shadow-sm border border-gray-200/50 dark:border-gray-700/50">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex-shrink-0 w-9 h-9 rounded-full bg-[#0f766e] flex items-center justify-center text-white font-semibold text-sm uppercase">
+                                {user.email?.charAt(0) ?? "?"}
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    {user.user_metadata?.full_name ?? user.email}
+                                </p>
+                                {user.user_metadata?.full_name && (
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user.email}</p>
+                                )}
+                            </div>
+                        </div>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleLogout}
+                            className="flex-shrink-0 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+                        >
+                            <LogOut className="w-4 h-4 mr-1.5" />
+                            Logout
+                        </Button>
+                    </div>
+                )}
+
                 {/* Header */}
                 <div className="text-center">
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0f766e] shadow-lg mb-4">

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/lib/trpc/server";
 import { TRPCError } from "@trpc/server";
 import { slugify } from "@/lib/utils";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const tenantsRouter = createTRPCRouter({
     getCurrent: protectedProcedure.query(async ({ ctx }) => {
@@ -57,8 +58,9 @@ export const tenantsRouter = createTRPCRouter({
         )
         .mutation(async ({ ctx, input }) => {
             const slug = slugify(input.name) + "-" + Math.random().toString(36).slice(2, 7);
+            const supabaseAdmin = await createServiceClient();
 
-            const { data: tenant, error: tenantError } = await ctx.supabase
+            const { data: tenant, error: tenantError } = await supabaseAdmin
                 .from("tenants")
                 .insert({
                     name: input.name,
@@ -77,7 +79,7 @@ export const tenantsRouter = createTRPCRouter({
                 });
             }
 
-            const { error: memberError } = await ctx.supabase
+            const { error: memberError } = await supabaseAdmin
                 .from("tenant_members")
                 .insert({
                     tenant_id: tenant.id,
