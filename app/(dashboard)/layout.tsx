@@ -1,0 +1,36 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { Sidebar } from "@/components/shared/Sidebar";
+
+export default async function DashboardLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) redirect("/login");
+
+    // Check tenant
+    const { data: member } = await supabase
+        .from("tenant_members")
+        .select("tenant_id, role, tenants(name, plan)")
+        .eq("user_id", user.id)
+        .single();
+
+    if (!member) redirect("/onboarding");
+
+    const tenant = (member.tenants as unknown) as { name: string; plan: string } | null;
+
+    return (
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+            <Sidebar tenantName={tenant?.name} tenantPlan={tenant?.plan} />
+            <div className="lg:pl-64">
+                <main className="p-4 sm:p-6 lg:p-8 pt-16 lg:pt-8">{children}</main>
+            </div>
+        </div>
+    );
+}
