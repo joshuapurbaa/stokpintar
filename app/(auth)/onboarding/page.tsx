@@ -91,10 +91,10 @@ export default function OnboardingPage() {
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0f766e] shadow-lg mb-4">
                         <Package className="w-8 h-8 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <h1 className="text-2xl font-bold text-gray-900 dark:text-[#FFFFFF]">
                         Selamat datang di StokPintar!
                     </h1>
-                    <p className="text-gray-500 mt-1">Isi profil usaha Anda untuk memulai</p>
+                    <p className="text-gray-500 mt-1 dark:text-[#A0AEC0]">Isi profil usaha Anda untuk memulai</p>
                 </div>
 
                 {/* Progress */}
@@ -102,7 +102,9 @@ export default function OnboardingPage() {
                     {[1, 2, 3].map((s) => (
                         <div
                             key={s}
-                            className={`flex-1 h-1.5 rounded-full transition-colors ${s <= step ? "bg-[#0f766e]" : "bg-gray-200 dark:bg-gray-700"
+                            className={`flex-1 h-1.5 rounded-full transition-all ${s <= step
+                                    ? "bg-[#0f766e] shadow-[0_0_10px_rgba(15,118,110,0.5)] border border-[#0f766e]/50"
+                                    : "bg-gray-200 dark:bg-gray-700"
                                 }`}
                         />
                     ))}
@@ -115,15 +117,16 @@ export default function OnboardingPage() {
                                 <CardHeader>
                                     <div className="flex items-center gap-2 text-[#0f766e] mb-1">
                                         <Building2 className="w-5 h-5" />
-                                        <span className="text-sm font-medium">Langkah 1 dari 3</span>
+                                        <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 1 dari 3</span>
                                     </div>
                                     <CardTitle>Nama Usaha Anda</CardTitle>
                                     <CardDescription>Masukkan nama bisnis yang akan ditampilkan di StokPintar</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-1">
-                                        <label className="text-sm font-medium">Nama Usaha</label>
+                                        <label className="text-sm font-medium dark:text-[#CBD5E0]">Nama Usaha</label>
                                         <Input
+                                            className="dark:border-[#2D3748] dark:placeholder:text-[#718096]"
                                             placeholder="cth: Bakery Ibu Sari, Warung Pak Budi..."
                                             {...register("name")}
                                             autoFocus
@@ -147,7 +150,7 @@ export default function OnboardingPage() {
                                 <CardHeader>
                                     <div className="flex items-center gap-2 text-[#0f766e] mb-1">
                                         <Utensils className="w-5 h-5" />
-                                        <span className="text-sm font-medium">Langkah 2 dari 3</span>
+                                        <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 2 dari 3</span>
                                     </div>
                                     <CardTitle>Jenis Usaha</CardTitle>
                                     <CardDescription>Pilih kategori yang paling sesuai dengan bisnis Anda</CardDescription>
@@ -160,8 +163,8 @@ export default function OnboardingPage() {
                                                 type="button"
                                                 onClick={() => setValue("business_type", type.value as OnboardingForm["business_type"])}
                                                 className={`p-4 rounded-xl border-2 text-left transition-all ${selectedType === type.value
-                                                        ? "border-[#0f766e] bg-teal-50 dark:bg-teal-950"
-                                                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                                                    ? "border-[#0f766e] bg-teal-50 dark:bg-teal-950"
+                                                    : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
                                                     }`}
                                             >
                                                 <div className="text-2xl mb-1">{type.icon}</div>
@@ -186,7 +189,7 @@ export default function OnboardingPage() {
                                 <CardHeader>
                                     <div className="flex items-center gap-2 text-[#0f766e] mb-1">
                                         <Phone className="w-5 h-5" />
-                                        <span className="text-sm font-medium">Langkah 3 dari 3</span>
+                                        <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 3 dari 3</span>
                                     </div>
                                     <CardTitle>Nomor WhatsApp</CardTitle>
                                     <CardDescription>
@@ -195,8 +198,9 @@ export default function OnboardingPage() {
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-1">
-                                        <label className="text-sm font-medium">Nomor WhatsApp</label>
+                                        <label className="text-sm font-medium dark:text-[#CBD5E0]">Nomor WhatsApp</label>
                                         <Input
+                                            className="dark:border-[#2D3748] dark:placeholder:text-[#718096]"
                                             type="tel"
                                             placeholder="cth: 08123456789"
                                             {...register("phone_wa")}
