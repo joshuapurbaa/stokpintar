@@ -103,8 +103,8 @@ export default function OnboardingPage() {
                         <div
                             key={s}
                             className={`flex-1 h-1.5 rounded-full transition-all ${s <= step
-                                    ? "bg-[#0f766e] shadow-[0_0_10px_rgba(15,118,110,0.5)] border border-[#0f766e]/50"
-                                    : "bg-gray-200 dark:bg-gray-700"
+                                ? "bg-[#0f766e] shadow-[0_0_10px_rgba(15,118,110,0.5)] border border-[#0f766e]/50"
+                                : "bg-gray-200 dark:bg-gray-700"
                                 }`}
                         />
                     ))}
@@ -115,16 +115,16 @@ export default function OnboardingPage() {
                         {step === 1 && (
                             <>
                                 <CardHeader>
-                                    <div className="flex items-center gap-2 text-[#0f766e] mb-1">
+                                    <div className="flex items-center gap-2 text-[#0f766e] mb-4">
                                         <Building2 className="w-5 h-5" />
                                         <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 1 dari 3</span>
                                     </div>
                                     <CardTitle>Nama Usaha Anda</CardTitle>
                                     <CardDescription>Masukkan nama bisnis yang akan ditampilkan di StokPintar</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-6">
                                     <div className="space-y-1">
-                                        <label className="text-sm font-medium dark:text-[#CBD5E0]">Nama Usaha</label>
+                                        {/* <label className="text-sm font-medium dark:text-[#CBD5E0]">Nama Usaha</label> */}
                                         <Input
                                             className="dark:border-[#2D3748] dark:placeholder:text-[#718096]"
                                             placeholder="cth: Bakery Ibu Sari, Warung Pak Budi..."
@@ -148,14 +148,14 @@ export default function OnboardingPage() {
                         {step === 2 && (
                             <>
                                 <CardHeader>
-                                    <div className="flex items-center gap-2 text-[#0f766e] mb-1">
+                                    <div className="flex items-center gap-2 text-[#0f766e] mb-4">
                                         <Utensils className="w-5 h-5" />
                                         <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 2 dari 3</span>
                                     </div>
                                     <CardTitle>Jenis Usaha</CardTitle>
                                     <CardDescription>Pilih kategori yang paling sesuai dengan bisnis Anda</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-6">
                                     <div className="grid grid-cols-2 gap-3">
                                         {businessTypes.map((type) => (
                                             <button
@@ -187,7 +187,7 @@ export default function OnboardingPage() {
                         {step === 3 && (
                             <>
                                 <CardHeader>
-                                    <div className="flex items-center gap-2 text-[#0f766e] mb-1">
+                                    <div className="flex items-center gap-2 text-[#0f766e] mb-4">
                                         <Phone className="w-5 h-5" />
                                         <span className="text-sm font-medium dark:text-[#A0AEC0]">Langkah 3 dari 3</span>
                                     </div>
@@ -196,9 +196,9 @@ export default function OnboardingPage() {
                                         Untuk menerima notifikasi stok menipis langsung di WA Anda
                                     </CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-6">
                                     <div className="space-y-1">
-                                        <label className="text-sm font-medium dark:text-[#CBD5E0]">Nomor WhatsApp</label>
+                                        {/* <label className="text-sm font-medium dark:text-[#CBD5E0]">Nomor WhatsApp</label> */}
                                         <Input
                                             className="dark:border-[#2D3748] dark:placeholder:text-[#718096]"
                                             type="tel"
