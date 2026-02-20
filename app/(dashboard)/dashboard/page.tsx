@@ -121,24 +121,52 @@ function LiveAlertBanner({ tenantId }: { tenantId: string }) {
 function QuickActions({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
         <div className="flex flex-wrap gap-3">
-            <Button variant="outline" className="gap-2" onClick={onOpenGuide}>
-                <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Panduan
-            </Button>
-            <Link href="/movements?type=in">
-                <Button variant="outline" className="gap-2">
-                    <Plus className="w-4 h-4 text-green-600" /> Tambah Stok
-                </Button>
-            </Link>
-            <Link href="/movements?type=out">
-                <Button variant="outline" className="gap-2">
-                    <Minus className="w-4 h-4 text-red-600" /> Catat Pemakaian
-                </Button>
-            </Link>
             <Link href="/orders/new">
                 <Button className="gap-2">
                     <ShoppingCart className="w-4 h-4" /> Buat Purchase Order
                 </Button>
             </Link>
+            <Button variant="outline" className="gap-2" onClick={onOpenGuide}>
+                <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Panduan
+            </Button>
+        </div>
+    );
+}
+
+// Floating Action Menu component
+function FloatingActionMenu() {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <div className="fixed bottom-24 lg:bottom-8 right-6 z-50 flex flex-col items-end gap-3">
+            {/* Menu Items */}
+            <div className={`flex flex-col gap-3 items-end transition-all duration-200 ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
+                <Link href="/movements?type=in" onClick={() => setIsOpen(false)}>
+                    <Button className="gap-3 shadow-lg bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 rounded-full pr-5 h-12">
+                        <div className="bg-green-100 dark:bg-green-900/30 p-1.5 rounded-full flex items-center justify-center">
+                            <Plus className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        </div>
+                        <span className="font-medium">Tambah Stok</span>
+                    </Button>
+                </Link>
+                <Link href="/movements?type=out" onClick={() => setIsOpen(false)}>
+                    <Button className="gap-3 shadow-lg bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 rounded-full pr-5 h-12">
+                        <div className="bg-red-100 dark:bg-red-900/30 p-1.5 rounded-full flex items-center justify-center">
+                            <Minus className="w-4 h-4 text-red-600 dark:text-red-400" />
+                        </div>
+                        <span className="font-medium">Catat Pemakaian</span>
+                    </Button>
+                </Link>
+            </div>
+
+            {/* Main FAB Toggle */}
+            <Button
+                onClick={() => setIsOpen(!isOpen)}
+                size="icon"
+                className="h-14 w-14 rounded-full shadow-xl bg-[#0f766e] hover:bg-[#0f766e]/90 text-white transition-transform duration-200 hover:scale-105"
+            >
+                <Plus className={`w-6 h-6 transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`} />
+            </Button>
         </div>
     );
 }
@@ -276,6 +304,9 @@ export default function DashboardPage() {
                     )}
                 </CardContent>
             </Card>
+
+            {/* Floating Action Menu */}
+            <FloatingActionMenu />
         </div>
     );
 }
