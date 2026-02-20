@@ -89,7 +89,7 @@ function SupplierFormModal({
                             </div>
                             <div className="space-y-1">
                                 <label className="text-sm font-medium">Termin Pembayaran</label>
-                                <select className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm" {...register("payment_terms")}>
+                                <select className="flex h-12 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" {...register("payment_terms")}>
                                     {Object.entries(paymentLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                                 </select>
                             </div>
