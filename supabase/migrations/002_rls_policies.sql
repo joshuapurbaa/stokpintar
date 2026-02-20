@@ -14,7 +14,10 @@ ALTER TABLE po_confirmation_tokens ENABLE ROW LEVEL SECURITY;
 -- Helper: get current tenant_id from JWT
 CREATE OR REPLACE FUNCTION current_tenant_id()
 RETURNS uuid AS $$
-  SELECT (auth.jwt()->>'tenant_id')::uuid;
+  SELECT COALESCE(
+    (auth.jwt()->>'tenant_id'),
+    (auth.jwt()->'user_metadata'->>'tenant_id')
+  )::uuid;
 $$ LANGUAGE sql STABLE SECURITY DEFINER;
 
 -- Helper: get current member role

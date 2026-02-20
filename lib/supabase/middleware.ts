@@ -44,19 +44,6 @@ export async function updateSession(request: NextRequest) {
         return NextResponse.redirect(url);
     }
 
-    if (user && isDashboard) {
-        // Check if user has a tenant (tenant_id in JWT)
-        const { data: { session } } = await supabase.auth.getSession();
-        const tenantId = session?.user?.user_metadata?.tenant_id ??
-            (session?.access_token ? JSON.parse(atob(session.access_token.split('.')[1] ?? '')).tenant_id : null);
-
-        if (!tenantId && pathname !== "/onboarding") {
-            const url = request.nextUrl.clone();
-            url.pathname = "/onboarding";
-            return NextResponse.redirect(url);
-        }
-    }
-
     if (user && (pathname === "/login" || pathname === "/register")) {
         const url = request.nextUrl.clone();
         url.pathname = "/dashboard";

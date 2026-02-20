@@ -75,19 +75,26 @@ export default function OnboardingPage() {
                 return;
             }
 
-            await createTenant.mutateAsync({
+            const tenant = await createTenant.mutateAsync({
                 name: data.name,
                 business_type: data.business_type,
                 phone_wa: data.phone_wa,
                 user_id: user.id,
             });
 
+            // Update user metadata locally to refresh session and cookies instantly
+            await supabase.auth.updateUser({
+                data: { tenant_id: tenant.id, role: "owner" }
+            });
+
             // Force session refresh to pick up new JWT claims
             await supabase.auth.refreshSession();
 
+            // Give the browser a moment to persist the new cookies before navigating
+            await new Promise((resolve) => setTimeout(resolve, 500));
+
             toast.success(`Selamat datang di StokPintar, ${data.name}! 🎉`);
-            router.push("/dashboard");
-            router.refresh();
+            window.location.href = "/dashboard";
         } catch (error) {
             toast.error("Gagal membuat profil usaha. Silakan coba lagi.");
             console.error(error);

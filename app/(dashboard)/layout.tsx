@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/shared/Sidebar";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({
     children,
 }: {
@@ -14,12 +16,16 @@ export default async function DashboardLayout({
 
     if (!user) redirect("/login");
 
-    // Check tenant
-    const { data: member } = await supabase
+    // Check tenant using service role to bypass RLS since the JWT might not have the fresh tenant_id yet
+    const { createServiceClient } = await import("@/lib/supabase/server");
+    const supabaseAdmin = await createServiceClient();
+    const { data: member } = await supabaseAdmin
         .from("tenant_members")
         .select("tenant_id, role, tenants(name, plan)")
         .eq("user_id", user.id)
-        .single();
+        .order("joined_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
     if (!member) redirect("/onboarding");
 
