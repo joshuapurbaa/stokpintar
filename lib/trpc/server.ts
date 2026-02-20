@@ -15,9 +15,26 @@ export const createTRPCContext = async (opts: { req: NextRequest }) => {
             const payload = JSON.parse(
                 Buffer.from(session.access_token.split(".")[1]!, "base64").toString()
             );
-            tenantId = payload.tenant_id ?? null;
+            tenantId = payload?.tenant_id ?? payload?.user_metadata?.tenant_id ?? payload?.app_metadata?.tenant_id ?? null;
         } catch {
             tenantId = null;
+        }
+    }
+
+    if (!tenantId && user) {
+        // Fallback to service role to bypass RLS since the JWT might not have the fresh tenant_id yet
+        const { createServiceClient } = await import("@/lib/supabase/server");
+        const supabaseAdmin = await createServiceClient();
+        const { data: member } = await supabaseAdmin
+            .from("tenant_members")
+            .select("tenant_id")
+            .eq("user_id", user.id)
+            .order("joined_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (member) {
+            tenantId = member.tenant_id;
         }
     }
 

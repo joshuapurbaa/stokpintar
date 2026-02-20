@@ -7,13 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
     Package, AlertTriangle, ShoppingCart, TrendingDown,
-    Plus, Minus, ArrowLeftRight, Bell
+    Plus, Minus, ArrowLeftRight, Bell, BookOpen
 } from "lucide-react";
 import { formatNumber, formatDate, getMovementTypeLabel, getMovementTypeColor } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import Link from "next/link";
+import { UserGuideDialog } from "@/components/dashboard/user-guide-dialog";
 import {
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
@@ -117,9 +118,12 @@ function LiveAlertBanner({ tenantId }: { tenantId: string }) {
 }
 
 // Quick Actions
-function QuickActions() {
+function QuickActions({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
         <div className="flex flex-wrap gap-3">
+            <Button variant="outline" className="gap-2" onClick={onOpenGuide}>
+                <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Panduan
+            </Button>
             <Link href="/movements?type=in">
                 <Button variant="outline" className="gap-2">
                     <Plus className="w-4 h-4 text-green-600" /> Tambah Stok
@@ -141,6 +145,7 @@ function QuickActions() {
 
 export default function DashboardPage() {
     const [tenantId, setTenantId] = useState<string>("");
+    const [isGuideOpen, setIsGuideOpen] = useState(false);
     const supabase = createClient();
 
     useEffect(() => {
@@ -148,7 +153,16 @@ export default function DashboardPage() {
             if (session?.access_token) {
                 try {
                     const payload = JSON.parse(atob(session.access_token.split(".")[1]!));
-                    setTenantId(payload.tenant_id ?? "");
+                    const currentTenantId = payload.tenant_id ?? "";
+                    setTenantId(currentTenantId);
+
+                    if (currentTenantId) {
+                        const guideKey = `hasSeenGuide_${currentTenantId}`;
+                        if (!localStorage.getItem(guideKey)) {
+                            setIsGuideOpen(true);
+                            localStorage.setItem(guideKey, "true");
+                        }
+                    }
                 } catch { /* ignore */ }
             }
         });
@@ -166,8 +180,10 @@ export default function DashboardPage() {
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-sm">Pantau stok bahan baku Anda secara real-time</p>
                 </div>
-                <QuickActions />
+                <QuickActions onOpenGuide={() => setIsGuideOpen(true)} />
             </div>
+
+            <UserGuideDialog open={isGuideOpen} onOpenChange={setIsGuideOpen} />
 
             {/* Live Alert Banner */}
             {tenantId && <LiveAlertBanner tenantId={tenantId} />}

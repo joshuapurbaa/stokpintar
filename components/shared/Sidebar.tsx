@@ -12,7 +12,6 @@ import {
     Bell,
     Settings,
     Menu,
-    X,
     LogOut,
     ChevronRight,
 } from "lucide-react";
@@ -39,7 +38,7 @@ interface SidebarProps {
 export function Sidebar({ tenantName, tenantPlan }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
-    const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const supabase = createClient();
 
     async function handleSignOut() {
@@ -48,7 +47,7 @@ export function Sidebar({ tenantName, tenantPlan }: SidebarProps) {
         router.push("/login");
     }
 
-    const NavContent = () => (
+    const DesktopNavContent = () => (
         <div className="flex flex-col h-full">
             {/* Logo */}
             <div className="px-4 py-5 border-b border-gray-100 dark:border-gray-800">
@@ -85,7 +84,6 @@ export function Sidebar({ tenantName, tenantPlan }: SidebarProps) {
                         <Link
                             key={item.href}
                             href={item.href}
-                            onClick={() => setIsMobileOpen(false)}
                             className={cn(
                                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                                 isActive
@@ -116,35 +114,83 @@ export function Sidebar({ tenantName, tenantPlan }: SidebarProps) {
 
     return (
         <>
-            {/* Mobile Toggle */}
-            <button
-                className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white dark:bg-gray-900 shadow-md border border-gray-200 dark:border-gray-700"
-                onClick={() => setIsMobileOpen(!isMobileOpen)}
-            >
-                {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {/* Mobile Top Navigation */}
+            <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#0f172a] border-b border-gray-200 dark:border-gray-800 z-40 flex items-center justify-between px-4">
+                {/* Left: Logo & Tenant */}
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-[#0f766e] flex items-center justify-center shadow-sm">
+                        <Package className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                        <p className="font-bold text-gray-900 dark:text-white text-sm leading-tight">StokPintar</p>
+                        {tenantName && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[140px] leading-tight mt-0.5">
+                                {tenantName}
+                            </p>
+                        )}
+                    </div>
+                </div>
 
-            {/* Mobile Overlay */}
-            {isMobileOpen && (
-                <div
-                    className="lg:hidden fixed inset-0 z-40 bg-black/50"
-                    onClick={() => setIsMobileOpen(false)}
-                />
-            )}
-
-            {/* Mobile Sidebar */}
-            <div
-                className={cn(
-                    "lg:hidden fixed left-0 top-0 bottom-0 z-50 w-64 bg-white dark:bg-gray-900 shadow-xl transition-transform duration-300",
-                    isMobileOpen ? "translate-x-0" : "-translate-x-full"
-                )}
-            >
-                <NavContent />
+                {/* Right: Menu */}
+                <div className="relative">
+                    <button
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        className="p-2 -mr-2 text-gray-700 dark:text-gray-300 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                    >
+                        <Menu className="w-6 h-6" />
+                    </button>
+                    {isMobileMenuOpen && (
+                        <>
+                            <div className="fixed inset-0 z-40" onClick={() => setIsMobileMenuOpen(false)} />
+                            <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-[#0f172a] rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 py-1 overflow-hidden z-50">
+                                <span className="block px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                    Menu Lainnya
+                                </span>
+                                <Link
+                                    href="/movements"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                >
+                                    <ArrowLeftRight className="w-4 h-4" />
+                                    Pergerakan Stok
+                                </Link>
+                                <Link
+                                    href="/suppliers"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                >
+                                    <Truck className="w-4 h-4" />
+                                    Supplier
+                                </Link>
+                                <div className="h-px bg-gray-100 dark:bg-gray-800 my-1 font-medium" />
+                                <Link
+                                    href="/settings"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                >
+                                    <Settings className="w-4 h-4" />
+                                    Pengaturan
+                                </Link>
+                                <div className="h-px bg-gray-100 dark:bg-gray-800 my-1 font-medium" />
+                                <button
+                                    onClick={() => {
+                                        setIsMobileMenuOpen(false);
+                                        handleSignOut();
+                                    }}
+                                    className="flex items-center gap-3 w-full text-left px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
+                                >
+                                    <LogOut className="w-4 h-4" />
+                                    Keluar
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
 
             {/* Desktop Sidebar */}
             <div className="hidden lg:flex flex-col w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 h-full fixed left-0 top-0 bottom-0">
-                <NavContent />
+                <DesktopNavContent />
             </div>
         </>
     );
